@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaterSafetyStatus : Victoria Tap Water Transparency Dashboard</title>
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #fffdf9;
+      --surface-alt: #f1ede4;
+      --text: #14213d;
+      --muted: #5b6777;
+      --accent: #1b6ca8;
+      --accent-soft: rgba(27, 108, 168, 0.11);
+      --border: #e4dfd3;
+      --safe: #2f855a;
+      --safe-bg: rgba(47, 133, 90, 0.12);
+      --note: #b7791f;
+      --note-bg: rgba(183, 121, 31, 0.13);
+      --shadow: 0 8px 24px rgba(20, 33, 61, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1320;
+      --surface: #121c2b;
+      --surface-alt: #182538;
+      --text: #e8edf2;
+      --muted: #94a3b8;
+      --accent: #4fd1c5;
+      --accent-soft: rgba(79, 209, 197, 0.14);
+      --border: #23324a;
+      --safe: #48bb78;
+      --safe-bg: rgba(72, 187, 120, 0.14);
+      --note: #f6ad55;
+      --note-bg: rgba(246, 173, 85, 0.15);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Top Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+    }
+
+    [data-theme="dark"] .brand-icon {
+      color: #0b1320;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Mission Banner */
+    .mission-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mission-bar p {
+      font-size: 0.92rem;
+      max-width: 720px;
+    }
+
+    .mission-bar strong {
+      color: var(--accent);
+    }
+
+    .state-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Search & Filter Panel */
+    .search-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .autocomplete-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 30;
+      display: none;
+    }
+
+    .autocomplete-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:hover {
+      background: var(--accent-soft);
+    }
+
+    .region-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .tab-btn.active {
+      color: #0b1320;
+    }
+
+    .suburb-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 118px;
+      overflow-y: auto;
+      padding-top: 4px;
+    }
+
+    .chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Main Result Dashboard */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 860px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .suburb-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .suburb-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-safe {
+      background: var(--safe-bg);
+      color: var(--safe);
+      border: 1px solid rgba(47, 133, 90, 0.25);
+    }
+
+    .status-note {
+      background: var(--note-bg);
+      color: var(--note);
+      border: 1px solid rgba(183, 121, 31, 0.28);
+    }
+
+    .plain-summary {
+      font-size: 1.02rem;
+      margin-bottom: 18px;
+    }
+
+    /* 3-Step Journey */
+    .journey-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .journey-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .journey-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+    }
+
+    .step-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .step-box h4 {
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .step-box p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Plain-Language Checks Panel */
+    .checks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .check-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-item h4 {
+      font-size: 0.92rem;
+      margin-bottom: 3px;
+    }
+
+    .check-item p {
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    .check-pill {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--safe-bg);
+      color: var(--safe);
+    }
+
+    .check-pill.note {
+      background: var(--note-bg);
+      color: var(--note);
+    }
+
+    /* Compare Section */
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .compare-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">WSS</div>
+        <div>
+          <h1>WaterSafetyStatus - Victoria</h1>
+          <p>A public status page for your kitchen tap across Melbourne &amp; regional Victoria</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost" id="randomBtn" title="Pick a random Victorian suburb">Random Suburb</button>
+        <button class="btn-ghost" id="themeBtn">Dark Mode</button>
+      </div>
+    </header>
+
+    <section class="mission-bar">
+      <p>
+        <strong>What's the purpose of WaterSafetyStatus?</strong> Protecting water at the source works—Victoria’s closed mountain catchments and regulated regional reservoirs deliver 100% compliant tap water. This dashboard translates dense annual utility reports into an instant green light anyone can understand. Therefore, we're ensuring that local citizens can immediately identify the safety status of the water in their area.
+      </p>
+      <div class="state-badges">
+        <span class="pill">44 Victorian Locations</span>
+        <span class="pill">Safe Drinking Water Act Compliant</span>
+        <span class="pill">Verified Data</span>
+      </div>
+    </section>
+
+    <section class="search-section">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search any Victorian suburb, town, or postcode (e.g. Clayton, Kew East, Brighton, Geelong, 3168)..."
+            autocomplete="off"
+          />
+          <div class="autocomplete-list" id="autocompleteList"></div>
+        </div>
+        <button class="btn-ghost" id="clearSearchBtn">Reset</button>
+      </div>
+
+      <div class="region-tabs" id="regionTabs">
+        <button class="tab-btn active" data-region="ALL">All Victoria (44)</button>
+        <button class="tab-btn" data-region="SE">South-East (SE)</button
+        <button class="tab-btn" data-region="S">South (S)</button>
+        <button class="tab-btn" data-region="E">East (E)</button>
+        <button class="tab-btn" data-region="NE">North-East (NE)</button>
+        <button class="tab-btn" data-region="N">North (N)</button>
+        <button class="tab-btn" data-region="NW">North-West (NW)</button>
+        <button class="tab-btn" data-region="W">West (W)</button>
+        <button class="tab-btn" data-region="SW">South-West (SW)</button>
+        <button class="tab-btn" data-region="REG">Regional VIC</button>
+      </div>
+
+      <div class="suburb-chips" id="suburbChips"></div>
+    </section>
+
+    <main class="dashboard-grid">
+      <div class="card">
+        <div class="result-header">
+          <div>
+            <h2 class="suburb-title" id="suburbName">Clayton</h2>
+            <div class="suburb-meta" id="suburbMeta">Postcode 3168 · South-East (SE) · South East Water</div>
+          </div>
+          <div class="status-badge status-safe" id="statusBadge">
+            <span>&#10003;</span> <span>Safe to Drink Straight from Tap</span>
+          </div>
+        </div>
+
+        <p class="plain-summary" id="plainSummary"></p>
+
+        <div class="journey-title">The 3-Stage Water Journey: Source &rarr; Treatment &rarr; Your Tap</div>
+        <div class="journey-steps">
+          <div class="step-box">
+            <div class="step-num">01 · PROTECTED SOURCE</div>
+            <h4 id="step1Title">Yarra Ranges Catchments</h4>
+            <p id="step1Desc"></p>
+          </div>
+          <div class="step-box">
+            <div class="step-num">02 · TREATMENT &amp; BARRIER</div>
+            <h4 id="step2Title">Silvan / Cardinia Disinfection</h4>
+            <p id="step2Desc"></p>
+          </div>
+          <div class="step-box">
+            <div class="step-num">03 · JOURNEY TO YOUR TAP</div>
+            <h4 id="step3Title">Local Distribution Network</h4>
+            <p id="step3Desc"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="journey-title" style="margin-bottom: 12px;"> Safety &amp; Taste Summary</div>
+        <div class="checks-list" id="checksList"></div>
+      </div>
+    </main>
+
+    <section class="compare-card">
+      <div class="compare-header">
+        <div>
+          <h3 style="font-size: 1.05rem;">Compare Two Victorian Locations Side-by-Side</h3>
+          <p style="font-size: 0.83rem; color: var(--muted);">See how local catchments and water providers compare across Victoria</p>
+        </div>
+        <div>
+          <label for="compareSelect" style="font-size: 0.82rem; color: var(--muted); margin-right: 6px;">Compare against:</label>
+          <select id="compareSelect"></select>
+        </div>
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>What You Care About</th>
+              <th id="compColA">Clayton (3168)</th>
+              <th id="compColB">Geelong (3220)</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>Official Public Sources:</strong> Summarised in plain language from annual Drinking Water Quality Reports published under Victoria’s <em>Safe Drinking Water Act 2003</em> by
+        <a href="https://southeastwater.com.au/about-us/our-strategy/reports-strategies-and-plans/" target="_blank" rel="noopener">South East Water</a>,
+        <a href="https://www.yvw.com.au/about-us/reports/water-quality-reports" target="_blank" rel="noopener">Yarra Valley Water</a>,
+        <a href="https://www.gww.com.au/about/corporate-information/our-strategies-plans-reports/drinking-water-quality-report" target="_blank" rel="noopener">Greater Western Water</a>,
+        <a href="https://www.barwonwater.vic.gov.au/water-and-waste/water-quality" target="_blank" rel="noopener">Barwon Water</a>,
+        <a href="https://coliban.com.au/about-us/water-quality-and-compliance" target="_blank" rel="noopener">Coliban Water</a>,
+        <a href="https://www.chw.net.au/" target="_blank" rel="noopener">Central Highlands Water</a>, and
+        <a href="https://www.gvwater.vic.gov.au/water/water-quality" target="_blank" rel="noopener">Goulburn Valley Water</a>.
+      </div>
+      <div>
+        Built by VK Vallamsetty (Bachelor of Computer Science, Monash University)
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const PLACES = [
+      // South-East (SE) - South East Water
+      {
+        name: "Clayton", postcode: "3168", region: "SE", regionLabel: "South-East Melbourne",
+        retailer: "South East Water", status: "safe",
+        source: "Upper Yarra & Thomson Protected Catchments",
+        treatment: "Primary Disinfection & Fluoridation",
+        summary: "Clayton’s water comes from uninhabited, protected mountain forests in the Yarra Ranges. Because the catchment is closed to the public, the water stays naturally clean and soft.",
+        journeyNote: "Continuous testing across Clayton and the Monash precinct confirmed 100% compliance with Victorian drinking water safety laws.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Tarneit", postcode: "3029", region: "SW", regionLabel: "South-West Melbourne",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Melbourne Water Bulk Transfer & Western Mains",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Tarneit receives clean, soft drinking water delivered through modern suburban distribution mains with full compliance under Victoria’s Safe Drinking Water Regulations.",
+        journeyNote: "Supported by 122 km of newly installed western water mains and continuous network monitoring.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–25 Annual Report"
+      },
+      {
+        name: "Cranbourne", postcode: "3977", region: "SE", regionLabel: "South-East Melbourne",
+        retailer: "South East Water", status: "safe",
+        source: "Cardinia Reservoir (Protected Yarra Catchments)",
+        treatment: "Primary & Secondary Disinfection + Fluoridation",
+        summary: "Cranbourne’s water originates in protected mountain ash forests in the Yarra Ranges, delivering naturally soft, clean tap water across Casey’s growth corridor.",
+        journeyNote: "Monitored 24/7 via South East Water’s digital sampling and pressure network.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–25 Annual Report"
+      },
+      {
+        name: "Dandenong", postcode: "3175", region: "SE", regionLabel: "South-East Melbourne",
+        retailer: "South East Water", status: "safe",
+        source: "Cardinia & Silvan Reservoirs",
+        treatment: "Disinfection, pH Balance & Fluoridation",
+        summary: "Supplied via major trunk mains from Cardinia Reservoir, Dandenong’s drinking water meets every national health and taste benchmark.",
+        journeyNote: "Automated digital sensors monitor water quality across the Dandenong distribution zone 24/7.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Berwick", postcode: "3806", region: "SE", regionLabel: "South-East Melbourne",
+        retailer: "South East Water", status: "safe",
+        source: "Cardinia Reservoir & Tarago System",
+        treatment: "Filtration & Disinfection",
+        summary: "Berwick receives blended protected-catchment water from Cardinia and filtered water from Tarago Reservoir, maintaining full regulatory compliance.",
+        journeyNote: "Routine weekly testing verifies water safety across Casey growth corridor mains.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Crisp", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Pakenham", postcode: "3810", region: "SE", regionLabel: "South-East Melbourne",
+        retailer: "South East Water", status: "safe",
+        source: "Tarago Reservoir Protected Catchment",
+        treatment: "Modern Filtration & Disinfection",
+        summary: "Pakenham is supplied directly by the Tarago Water Treatment Plant, delivering clean, soft tap water with full regulatory compliance.",
+        journeyNote: "Monitored via South East Water’s Tarago–Westernport pipeline checkpoints.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Crisp", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Caulfield", postcode: "3162", region: "SE", regionLabel: "South-East Melbourne",
+        retailer: "South East Water", status: "safe",
+        source: "Silvan Reservoir (Yarra Ranges)",
+        treatment: "Primary Disinfection & Fluoridation",
+        summary: "Caulfield enjoys naturally soft mountain catchment water with full compliance across all tested health and aesthetic standards.",
+        journeyNote: "Proactive pipe-cleaning programs keep inner-south water mains clear and fresh.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Glen Waverley", postcode: "3150", region: "SE", regionLabel: "South-East Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Silvan Reservoir (Protected Catchment)",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Sitting close to the Silvan transfer mains, Glen Waverley receives soft, fresh-tasting water straight from protected mountain forests.",
+        journeyNote: "100% compliance recorded under Yarra Valley Water’s latest Safe Drinking Water audit.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+
+      // South (S) - South East Water
+      {
+        name: "Brighton", postcode: "3186", region: "S", regionLabel: "Bayside / South",
+        retailer: "South East Water", status: "safe",
+        source: "Silvan & Cardinia Protected Catchments",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Across nearly 700 local zone tests, Brighton recorded 100% compliance with all national drinking water safety standards.",
+        journeyNote: "Bayside distribution mains are continuously monitored for freshness and clarity.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "Zone Report (692 Tests)"
+      },
+      {
+        name: "St Kilda", postcode: "3182", region: "S", regionLabel: "Inner South",
+        retailer: "South East Water", status: "safe",
+        source: "Silvan Reservoir (Yarra Ranges)",
+        treatment: "Disinfection & Fluoridation",
+        summary: "St Kilda’s tap water is soft, clean, and tested weekly at local Port Phillip sample taps with 100% regulatory compliance.",
+        journeyNote: "In older heritage apartment buildings, running the cold tap for 5 seconds flushes internal building pipes.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Bentleigh", postcode: "3204", region: "S", regionLabel: "South Melbourne",
+        retailer: "South East Water", status: "safe",
+        source: "Silvan & Cardinia Reservoirs",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Bentleigh receives soft mountain catchment water with full compliance across every Victorian health and taste standard.",
+        journeyNote: "Zero health non-compliances in South East Water’s latest annual regulatory audit.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Moorabbin", postcode: "3189", region: "S", regionLabel: "South Melbourne",
+        retailer: "South East Water", status: "safe",
+        source: "Cardinia Reservoir",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Moorabbin’s water supply consistently meets every Australian Drinking Water Guideline with naturally low mineral levels.",
+        journeyNote: "Monitored via South East Water’s digital sampling network.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Frankston", postcode: "3199", region: "S", regionLabel: "Bayside / Peninsula",
+        retailer: "South East Water", status: "safe",
+        source: "Cardinia Reservoir",
+        treatment: "Primary & Booster Disinfection + Fluoridation",
+        summary: "Frankston receives protected-catchment water from Cardinia with booster protection keeping water safe all the way to the bay.",
+        journeyNote: "Full compliance with Victoria’s Safe Drinking Water Regulations.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Mornington", postcode: "3931", region: "S", regionLabel: "Mornington Peninsula",
+        retailer: "South East Water", status: "safe",
+        source: "Cardinia & Devilbend System",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Mornington Peninsula tap water meets all national safety guidelines, backed by continuous local network monitoring.",
+        journeyNote: "Digital network sensors track water freshness across coastal mains.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+
+      // East (E) - Yarra Valley Water
+      {
+        name: "Kew East", postcode: "3102", region: "E", regionLabel: "Inner East Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Silvan & Upper Yarra Catchments",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Kew East receives soft, clean water from Melbourne’s protected Yarra Ranges catchments, achieving 100% compliance in Yarra Valley Water’s latest report.",
+        journeyNote: "Weekly testing at local Boroondara monitoring taps confirms consistently clear, safe tap water.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Hawthorn", postcode: "3122", region: "E", regionLabel: "Inner East Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Silvan Reservoir",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Hawthorn’s water is naturally soft and requires minimal treatment thanks to closed forested catchments upstream.",
+        journeyNote: "100% compliant with Victoria’s Safe Drinking Water Regulations.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Box Hill", postcode: "3128", region: "E", regionLabel: "East Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Silvan Reservoir",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Box Hill sits directly along eastern supply mains from Silvan, delivering very soft water well within every national guideline.",
+        journeyNote: "Independently audited annually by the Victorian Department of Health.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Ringwood", postcode: "3134", region: "E", regionLabel: "Outer East Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Silvan & Maroondah Catchments",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Close to the foothills of the Yarra Ranges, Ringwood receives ultra-fresh protected catchment water with 100% regulatory compliance.",
+        journeyNote: "Short travel distance from Silvan Reservoir keeps water crisp and fresh.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Crisp", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Lilydale", postcode: "3140", region: "E", regionLabel: "Yarra Valley / East",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Maroondah & Silvan Catchments",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Lilydale draws directly from forested Yarra Valley catchments, maintaining spotless safety and taste performance.",
+        journeyNote: "100% compliant across all 2025–26 local sampling checkpoints.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Crisp", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+
+      // North-East (NE) - Yarra Valley Water
+      {
+        name: "Doncaster", postcode: "3108", region: "NE", regionLabel: "North-East Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Silvan & Sugarloaf Systems",
+        treatment: "Filtration & Disinfection",
+        summary: "Doncaster’s water meets 100% of Safe Drinking Water Regulations, blending protected mountain water with fully filtered Sugarloaf supply.",
+        journeyNote: "Continuous water quality monitoring across Manningham storage tanks.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Heidelberg", postcode: "3084", region: "NE", regionLabel: "North-East Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Sugarloaf (Winneke) & Silvan",
+        treatment: "Full Filtration & Disinfection",
+        summary: "Heidelberg receives fully filtered and disinfected drinking water with 100% compliance across all Victorian health checks.",
+        journeyNote: "Monitored weekly across Banyule local sampling points.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Greensborough", postcode: "3088", region: "NE", regionLabel: "North-East Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Winneke Treatment Plant (Sugarloaf)",
+        treatment: "Multi-Barrier Filtration & Disinfection",
+        summary: "Greensborough is supplied by the modern Winneke Water Treatment Plant, delivering safe, clear water with 100% compliance.",
+        journeyNote: "Multi-barrier treatment keeps water clean before it enters local mains.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Yarrambat", postcode: "3091", region: "NE", regionLabel: "Outer North-East",
+        retailer: "Yarra Valley Water", status: "note",
+        source: "Yan Yean & Sugarloaf Blended Zone",
+        treatment: "Filtration & Disinfection",
+        summary: "100% safe and compliant with all health standards, though Yarrambat’s outer supply zone naturally carries slightly more minerals than inner Melbourne.",
+        journeyNote: "Natural mineral content simply reflects local rock and soil—completely safe to drink.",
+        healthStatus: "100% Compliant", tasteProfile: "Moderate Minerals (Safe)", clarityStatus: "Crystal Clear", localNote: "Slightly higher natural minerals — safe to drink.",
+        dataScope: "2025–26 Annual Report"
+      },
+
+      // North (N) - Yarra Valley Water
+      {
+        name: "Carlton", postcode: "3053", region: "N", regionLabel: "Inner North Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Silvan & Sugarloaf Systems",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Carlton’s tap water is soft, safe to drink straight from the tap, and 100% compliant with Victorian drinking water standards.",
+        journeyNote: "Regularly tested at university and residential zone sample taps.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Brunswick", postcode: "3056", region: "N", regionLabel: "Inner North Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Silvan & Sugarloaf Systems",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Brunswick enjoys soft, clean drinking water with 100% compliance under Yarra Valley Water’s latest annual report.",
+        journeyNote: "Weekly testing tracks water freshness across Moreland / Merri-bek mains.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Preston", postcode: "3072", region: "N", regionLabel: "North Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Preston Reservoir (Silvan / Winneke Feed)",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Supplied through the enclosed Preston service reservoir, local tap water meets every health and taste guideline.",
+        journeyNote: "Covered storage tanks protect treated water from external contamination.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Reservoir", postcode: "3073", region: "N", regionLabel: "North Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Yan Yean & Silvan Transfer Mains",
+        treatment: "Filtration & Disinfection",
+        summary: "Reservoir’s drinking water is soft, crisp, and 100% compliant with Victoria’s Safe Drinking Water Regulations.",
+        journeyNote: "Weekly lab checks verify safety across Darebin local sampling points.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+      {
+        name: "Craigieburn", postcode: "3064", region: "N", regionLabel: "Outer North Melbourne",
+        retailer: "Yarra Valley Water", status: "safe",
+        source: "Winneke & Yan Yean Systems",
+        treatment: "Full Filtration & Disinfection",
+        summary: "Craigieburn receives fully treated water meeting all national safety standards across Melbourne’s northern growth corridor.",
+        journeyNote: "Modern suburban distribution mains keep water clean and reliable.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2025–26 Annual Report"
+      },
+
+      // North-West (NW) - Greater Western Water
+      {
+        name: "Essendon", postcode: "3040", region: "NW", regionLabel: "North-West Melbourne",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Melbourne Water Bulk Transfer",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Essendon’s water is supplied via Melbourne Water’s protected network and managed by Greater Western Water with 100% health compliance.",
+        journeyNote: "Full compliance with Safe Drinking Water Regulations across all checks.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Moonee Ponds", postcode: "3039", region: "NW", regionLabel: "Inner North-West",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Melbourne Water Bulk System",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Moonee Ponds tap water is soft, safe to drink straight from the tap, and meets every national safety guideline.",
+        journeyNote: "Monitored via Greater Western Water’s local sampling program.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Tullamarine", postcode: "3043", region: "NW", regionLabel: "North-West Melbourne",
+        retailer: "Greater Western Water", status: "note",
+        source: "Melbourne Water Bulk & Western Tanks",
+        treatment: "Disinfection & Fluoridation",
+        summary: "100% compliant with all health standards. Noted in GWW’s annual report for a single isolated visual cloudiness reading caused by local pipe flow changes—safe to drink once flushed.",
+        journeyNote: "Temporary cloudiness from air bubbles or harmless sediment clears by running the cold tap for 30 seconds.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "1 Visual Note (Safe)", localNote: "Isolated cloudiness note in report — zero health risk.",
+        dataScope: "Annual Report (Visual Note)"
+      },
+      {
+        name: "Sunbury", postcode: "3429", region: "NW", regionLabel: "Outer North-West",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Rosslynne Reservoir & Melbourne Bulk Link",
+        treatment: "Sunbury Filtration Plant & Disinfection",
+        summary: "Sunbury blends locally filtered water from Rosslynne Reservoir with Melbourne’s bulk supply, achieving 100% health compliance.",
+        journeyNote: "Recent filter upgrades at Sunbury’s treatment plant further improved clarity.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+
+      // West (W) - Greater Western Water
+      {
+        name: "Melbourne CBD", postcode: "3000", region: "W", regionLabel: "Central Melbourne",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Silvan & Upper Yarra Bulk Mains",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Central Melbourne’s water comes straight from protected mountain catchments, meeting 100% of Victorian health and taste benchmarks.",
+        journeyNote: "High-turnover city mains keep water fresh day and night.",
+        healthStatus: "100% Compliant", tasteProfile: "Very Soft & Fresh", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Footscray", postcode: "3011", region: "W", regionLabel: "Inner West Melbourne",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Melbourne Water Bulk Transfer",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Footscray receives safe, soft drinking water compliant with all Australian Drinking Water Guidelines.",
+        journeyNote: "Regularly sampled across Maribyrnong distribution zones.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Sunshine", postcode: "3020", region: "W", regionLabel: "West Melbourne",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Melbourne Water Bulk Transfer",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Sunshine’s tap water is soft and 100% compliant with Victoria’s Safe Drinking Water Regulations.",
+        journeyNote: "Enclosed storage tanks and booster stations maintain steady pressure across the west.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Caroline Springs", postcode: "3023", region: "W", regionLabel: "Outer West Melbourne",
+        retailer: "Greater Western Water", status: "note",
+        source: "Melbourne Bulk & Western Network",
+        treatment: "Disinfection & Fluoridation",
+        summary: "100% compliant with all health standards. Highlighted in GWW’s report for a single isolated visual cloudiness reading—purely aesthetic, with zero health risk.",
+        journeyNote: "New growth-area pipe connections are flushed and verified before service.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "1 Visual Note (Safe)", localNote: "Isolated cloudiness note in report — zero health risk.",
+        dataScope: "Annual Report (Visual Note)"
+      },
+
+      // South-West (SW) - Greater Western Water
+      {
+        name: "Williamstown", postcode: "3016", region: "SW", regionLabel: "Inner South-West",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Melbourne Water Bulk Transfer",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Williamstown’s coastal network delivers soft, compliant drinking water tested weekly for safety and taste.",
+        journeyNote: "Full compliance with Safe Drinking Water Regulations.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Werribee", postcode: "3030", region: "SW", regionLabel: "South-West Melbourne",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Melbourne Bulk & Western Supply",
+        treatment: "Filtration & Disinfection",
+        summary: "Werribee’s drinking water meets all health and aesthetic benchmarks across Greater Western Water’s south-west corridor.",
+        journeyNote: "Supported by upgraded western trunk mains.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+      {
+        name: "Point Cook", postcode: "3030", region: "SW", regionLabel: "South-West Melbourne",
+        retailer: "Greater Western Water", status: "safe",
+        source: "Melbourne Water Bulk Transfer",
+        treatment: "Disinfection & Fluoridation",
+        summary: "Point Cook receives clean, soft drinking water through modern suburban pipes with 100% regulatory compliance.",
+        journeyNote: "100% compliant across all 2024–26 regulatory checks.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "2024–26 Annual Report"
+      },
+
+      // Regional Victoria (REG)
+      {
+        name: "Geelong", postcode: "3220", region: "REG", regionLabel: "Regional VIC · Barwon",
+        retailer: "Barwon Water", status: "safe",
+        source: "West Barwon Reservoir & Melbourne–Geelong Pipeline",
+        treatment: "Wurdee Boluc Filtration & Fluoridation",
+        summary: "Barwon Water achieved 100% compliance with drinking water standards in 2025–26, backed by protected Otway reservoirs and the Melbourne–Geelong Pipeline.",
+        journeyNote: "Ranked #1 among Victorian water corporations for community trust.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "Barwon Water 2025–26"
+      },
+      {
+        name: "Torquay", postcode: "3228", region: "REG", regionLabel: "Regional VIC · Surf Coast",
+        retailer: "Barwon Water", status: "safe",
+        source: "Wurdee Boluc & Otway Catchments",
+        treatment: "Filtration, Disinfection & Fluoridation",
+        summary: "Torquay and the Surf Coast enjoy 100% compliant drinking water from protected Otway catchments.",
+        journeyNote: "Continuous coastal monitoring through peak summer demand.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "Barwon Water 2025–26"
+      },
+      {
+        name: "Bendigo", postcode: "3550", region: "REG", regionLabel: "Regional VIC · Loddon Campaspe",
+        retailer: "Coliban Water", status: "note",
+        source: "Lake Eppalock & Coliban Catchments",
+        treatment: "Bendigo Advanced Filtration Plant",
+        summary: "100% compliant with Victoria’s Safe Drinking Water Act. Bendigo’s water naturally carries slightly more minerals, rated good quality under national guidelines.",
+        journeyNote: "Carbon filtration keeps tap water fresh even during warm central Victorian summers.",
+        healthStatus: "100% Compliant", tasteProfile: "Moderate Minerals (Good)", clarityStatus: "Crystal Clear", localNote: "Naturally higher minerals — safe to drink.",
+        dataScope: "Coliban Water 2025–26"
+      },
+      {
+        name: "Ballarat", postcode: "3350", region: "REG", regionLabel: "Regional VIC · Central Highlands",
+        retailer: "Central Highlands Water", status: "safe",
+        source: "Lal Lal, White Swan & Moorabool Reservoirs",
+        treatment: "Filtration, Disinfection & Fluoridation",
+        summary: "Ballarat achieved full compliance with the Safe Drinking Water Regulations across its central highlands treatment plants.",
+        journeyNote: "Multi-barrier reservoir management protects Ballarat’s supply year-round.",
+        healthStatus: "100% Compliant", tasteProfile: "Balanced & Crisp", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "CHW 2025–26 Report"
+      },
+      {
+        name: "Shepparton", postcode: "3630", region: "REG", regionLabel: "Regional VIC · Goulburn Valley",
+        retailer: "Goulburn Valley Water", status: "safe",
+        source: "Goulburn River Catchment",
+        treatment: "Shepparton Water Treatment Plant",
+        summary: "Goulburn Valley Water publishes monthly and annual reports showing full compliance with safe drinking water standards in Shepparton.",
+        journeyNote: "Multi-stage treatment handles seasonal river changes smoothly.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Clean", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "GVW 2025–26 Report"
+      },
+      {
+        name: "Traralgon", postcode: "3844", region: "REG", regionLabel: "Regional VIC · Gippsland",
+        retailer: "Gippsland Water", status: "safe",
+        source: "Tyers River & Moondarra Catchments",
+        treatment: "Traralgon Water Treatment Plant + Fluoridation",
+        summary: "Drawing from forested Gippsland catchments, Traralgon’s water is soft, clean, and fully compliant with Victorian health standards.",
+        journeyNote: "Protected mountain headwaters keep raw source water naturally clean.",
+        healthStatus: "100% Compliant", tasteProfile: "Soft & Crisp", clarityStatus: "Crystal Clear", localNote: "No advisories — drink straight from the tap.",
+        dataScope: "Gippsland Water 2025–26"
+      }
+    ];
+
+    let selectedPlace = PLACES[0]; 
+    let comparePlace = PLACES.find(p => p.name === "Geelong") || PLACES[1];
+    let activeRegion = "ALL";
+
+    const searchInput = document.getElementById("searchInput");
+    const autocompleteList = document.getElementById("autocompleteList");
+    const suburbChips = document.getElementById("suburbChips");
+    const compareSelect = document.getElementById("compareSelect");
+
+    function renderChips() {
+      const filtered = activeRegion === "ALL"
+        ? PLACES
+        : PLACES.filter(p => p.region === activeRegion);
+
+      suburbChips.innerHTML = filtered.map(p => `
+        <button class="chip ${p.name === selectedPlace.name ? "selected" : ""}" data-name="${p.name}">
+          ${p.name} <span style="opacity:0.65">(${p.postcode})</span>
+        </button>
+      `).join("");
+
+      suburbChips.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const found = PLACES.find(x => x.name === btn.dataset.name);
+          if (found) selectPlace(found);
+        });
+      });
+    }
+
+    function populateCompareDropdown() {
+      compareSelect.innerHTML = PLACES.map(p => `
+        <option value="${p.name}" ${p.name === comparePlace.name ? "selected" : ""}>
+          ${p.name} (${p.postcode}) — ${p.retailer}
+        </option>
+      `).join("");
+    }
+
+    function selectPlace(place) {
+      selectedPlace = place;
+      document.getElementById("suburbName").textContent = place.name;
+      document.getElementById("suburbMeta").textContent =
+        `Postcode ${place.postcode} · ${place.regionLabel} · ${place.retailer} (${place.dataScope})`;
+
+      const badge = document.getElementById("statusBadge");
+      if (place.status === "safe") {
+        badge.className = "status-badge status-safe";
+        badge.innerHTML = `<span>&#10003;</span> <span>Safe to Drink Straight from Tap</span>`;
+      } else {
+        badge.className = "status-badge status-note";
+        badge.innerHTML = `<span>&#9432;</span> <span>Safe to Drink · 1 Local Note</span>`;
+      }
+
+      document.getElementById("plainSummary").textContent = place.summary;
+      document.getElementById("step1Title").textContent = place.source;
+      document.getElementById("step1Desc").textContent =
+        "Managed under Victoria’s Safe Drinking Water Act with strict catchment protection.";
+      document.getElementById("step2Title").textContent = place.treatment;
+      document.getElementById("step2Desc").textContent =
+        "Multi-barrier treatment keeps water safe while maintaining balanced taste.";
+      document.getElementById("step3Title").textContent = `${place.retailer} Local Network`;
+      document.getElementById("step3Desc").textContent = place.journeyNote;
+
+      renderChecks(place);
+      renderCompareTable();
+      renderChips();
+    }
+
+    function renderChecks(p) {
+      const checks = [
+        {
+          title: "Health & Safety Regulations",
+          desc: "Meets all mandatory Victorian Safe Drinking Water health standards.",
+          badge: p.healthStatus,
+          isNote: false
+        },
+        {
+          title: "Taste & Mineral Profile",
+          desc: "Low natural minerals make Melbourne & Victorian tap water gentle and fresh.",
+          badge: p.tasteProfile,
+          isNote: p.tasteProfile.includes("Moderate")
+        },
+        {
+          title: "Visual Clarity",
+          desc: "Monitored continuously across local storage tanks and street mains.",
+          badge: p.clarityStatus,
+          isNote: p.clarityStatus.includes("Note")
+        },
+        {
+          title: "Current Local Advisory",
+          desc: p.localNote,
+          badge: p.status === "safe" ? "All Clear" : "1 Note",
+          isNote: p.status !== "safe"
+        }
+      ];
+
+      document.getElementById("checksList").innerHTML = checks.map(c => `
+        <div class="check-item">
+          <div>
+            <h4>${c.title}</h4>
+            <p>${c.desc}</p>
+          </div>
+          <span class="check-pill ${c.isNote ? "note" : ""}">${c.badge}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderCompareTable() {
+      const a = selectedPlace;
+      const b = comparePlace;
+      document.getElementById("compColA").textContent = `${a.name} (${a.postcode})`;
+      document.getElementById("compColB").textContent = `${b.name} (${b.postcode})`;
+
+      const rows = [
+        ["Water Utility", a.retailer, b.retailer],
+        ["Where Your Water Starts", a.source, b.source],
+        ["Health Compliance", a.healthStatus, b.healthStatus],
+        ["Taste & Softness", a.tasteProfile, b.tasteProfile],
+        ["Clarity Status", a.clarityStatus, b.clarityStatus],
+        ["Advisory Status", a.localNote, b.localNote]
+      ];
+
+      document.getElementById("compareBody").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r[0]}</strong></td>
+          <td>${r[1]}</td>
+          <td>${r[2]}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Search & Autocomplete
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        autocompleteList.style.display = "none";
+        return;
+      }
+      const matches = PLACES.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.postcode.includes(q) ||
+        p.retailer.toLowerCase().includes(q)
+      );
+      if (matches.length === 0) {
+        autocompleteList.innerHTML = `<div class="autocomplete-item" style="color:var(--muted)">No matching suburb in dataset — try Clayton, Kew East, Brighton, Footscray, Geelong, or Bendigo.</div>`;
+      } else {
+        autocompleteList.innerHTML = matches.map(m => `
+          <div class="autocomplete-item" data-name="${m.name}">
+            <span><strong>${m.name}</strong> (${m.postcode})</span>
+            <span style="font-size:0.8rem; color:var(--muted)">${m.retailer}</span>
+          </div>
+        `).join("");
+      }
+      autocompleteList.style.display = "block";
+
+      autocompleteList.querySelectorAll(".autocomplete-item[data-name]").forEach(item => {
+        item.addEventListener("click", () => {
+          const found = PLACES.find(x => x.name === item.dataset.name);
+          if (found) {
+            selectPlace(found);
+            searchInput.value = `${found.name} (${found.postcode})`;
+            autocompleteList.style.display = "none";
+          }
+        });
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-input-wrap")) {
+        autocompleteList.style.display = "none";
+      }
+    });
+
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      autocompleteList.style.display = "none";
+      activeRegion = "ALL";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.region === "ALL"));
+      selectPlace(PLACES[0]);
+    });
+
+    // Region Filter Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeRegion = btn.dataset.region;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderChips();
+      });
+    });
+
+    // Compare Select
+    compareSelect.addEventListener("change", () => {
+      const found = PLACES.find(p => p.name === compareSelect.value);
+      if (found) {
+        comparePlace = found;
+        renderCompareTable();
+      }
+    });
+
+    // Random Suburb Button
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const candidates = PLACES.filter(p => p.name !== selectedPlace.name);
+      const rand = candidates[Math.floor(Math.random() * candidates.length)];
+      searchInput.value = `${rand.name} (${rand.postcode})`;
+      selectPlace(rand);
+    });
+
+    // Dark Mode Toggle
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeBtn.textContent = isDark ? "Dark Mode" : "Light Mode";
+    });
+
+    // Initialize
+    populateCompareDropdown();
+    selectPlace(selectedPlace);
+  </script>
+</body>
+</html>
