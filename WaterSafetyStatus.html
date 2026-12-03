@@ -1,41 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WaterSafetyStatus : Victoria Tap Water Transparency Dashboard</title>
   <style>
     :root {
-      --bg: #f7f5f0;
-      --surface: #fffdf9;
-      --surface-alt: #f1ede4;
-      --text: #14213d;
-      --muted: #5b6777;
-      --accent: #1b6ca8;
-      --accent-soft: rgba(27, 108, 168, 0.11);
-      --border: #e4dfd3;
-      --safe: #2f855a;
-      --safe-bg: rgba(47, 133, 90, 0.12);
+      --bg: #eef7f7;
+      --surface: #ffffff;
+      --surface-alt: #e1f2f2;
+      --text: #0d2b36;
+      --muted: #4b6b75;
+      --accent: #098da8;
+      --accent-green: #169859;
+      --accent-gradient: linear-gradient(135deg, #098da8 0%, #109480 52%, #169859 100%);
+      --accent-soft: rgba(9, 141, 168, 0.11);
+      --aqua-glow: #74d8dd;
+      --border: #cbe3e4;
+      --safe: #169859;
+      --safe-bg: rgba(22, 152, 89, 0.12);
       --note: #b7791f;
       --note-bg: rgba(183, 121, 31, 0.13);
-      --shadow: 0 8px 24px rgba(20, 33, 61, 0.06);
+      --shadow: 0 10px 28px rgba(9, 141, 168, 0.08);
       --radius: 14px;
     }
 
     [data-theme="dark"] {
-      --bg: #0b1320;
-      --surface: #121c2b;
-      --surface-alt: #182538;
-      --text: #e8edf2;
-      --muted: #94a3b8;
-      --accent: #4fd1c5;
-      --accent-soft: rgba(79, 209, 197, 0.14);
-      --border: #23324a;
-      --safe: #48bb78;
-      --safe-bg: rgba(72, 187, 120, 0.14);
+      --bg: #071921;
+      --surface: #0d252f;
+      --surface-alt: #133441;
+      --text: #eaf6f7;
+      --muted: #8fb8c2;
+      --accent: #75d8dd;
+      --accent-green: linear-gradient(135deg, $0b9bb8 0%, #14a38b 52%, #1eb068 100%);
+      --accent-soft: rgba(116, 216, 221, 0.14);
+      --aqua-glow: #74d8dd;
+      --border: #1d4452;
+      --safe: #34c77b;
+      --safe-bg: rgba(52, 199, 123, 0.15);
       --note: #f6ad55;
       --note-bg: rgba(246, 173, 85, 0.15);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
     }
 
     * {
@@ -46,7 +52,8 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background: linear-gradient(135deg, #098da8 0%, #109480 50%, #169859 100%);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.55;
       transition: background 0.2s ease, color 0.2s ease;
@@ -80,7 +87,7 @@
       width: 46px;
       height: 46px;
       border-radius: 12px;
-      background: var(--accent);
+      background: var(--accent-gradient);
       color: #ffffff;
       display: grid;
       place-items: center;
@@ -101,7 +108,7 @@
 
     .brand p {
       font-size: 0.85rem;
-      color: var(--muted);
+      color: #e0f7fa;
     }
 
     .header-actions {
@@ -131,7 +138,7 @@
     .mission-bar {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
+      border-left: 5px solid #109480;
       border-radius: var(--radius);
       padding: 16px 20px;
       margin-bottom: 24px;
@@ -262,9 +269,9 @@
     }
 
     .tab-btn.active {
-      background: var(--accent);
+      background: var(--accent-gradient);
       color: #ffffff;
-      border-color: var(--accent);
+      border-color: var(--transparent);
     }
 
     [data-theme="dark"] .tab-btn.active {
@@ -314,6 +321,7 @@
       .dashboard-grid {
         grid-template-columns: 1fr;
       }
+
       .search-row {
         grid-template-columns: 1fr;
       }
@@ -501,7 +509,8 @@
       font-size: 0.88rem;
     }
 
-    th, td {
+    th,
+    td {
       text-align: left;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
@@ -517,27 +526,29 @@
 
     /* Footer */
     footer {
-      border-top: 1px solid var(--border);
-      padding-top: 18px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding-top: 18px;
+  font-size: 0.82rem;
+  color: #e6f9f9;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
 
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-    }
+footer a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+}
 
     footer a:hover {
       text-decoration: underline;
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <header>
@@ -556,7 +567,10 @@
 
     <section class="mission-bar">
       <p>
-        <strong>What's the purpose of WaterSafetyStatus?</strong> Protecting water at the source works—Victoria’s closed mountain catchments and regulated regional reservoirs deliver 100% compliant tap water. This dashboard translates dense annual utility reports into an instant green light anyone can understand. Therefore, we're ensuring that local citizens can immediately identify the safety status of the water in their area.
+        <strong>What's the purpose of WaterSafetyStatus?</strong> Protecting water at the source works—Victoria’s closed
+        mountain catchments and regulated regional reservoirs deliver 100% compliant tap water. This dashboard
+        translates dense annual utility reports into an instant green light anyone can understand. Therefore, we're
+        ensuring that local citizens can immediately identify the safety status of the water in their area.
       </p>
       <div class="state-badges">
         <span class="pill">44 Victorian Locations</span>
@@ -568,12 +582,9 @@
     <section class="search-section">
       <div class="search-row">
         <div class="search-input-wrap">
-          <input
-            type="text"
-            id="searchInput"
+          <input type="text" id="searchInput"
             placeholder="Search any Victorian suburb, town, or postcode (e.g. Clayton, Kew East, Brighton, Geelong, 3168)..."
-            autocomplete="off"
-          />
+            autocomplete="off" />
           <div class="autocomplete-list" id="autocompleteList"></div>
         </div>
         <button class="btn-ghost" id="clearSearchBtn">Reset</button>
@@ -581,8 +592,8 @@
 
       <div class="region-tabs" id="regionTabs">
         <button class="tab-btn active" data-region="ALL">All Victoria (44)</button>
-        <button class="tab-btn" data-region="SE">South-East (SE)</button
-        <button class="tab-btn" data-region="S">South (S)</button>
+        <button class="tab-btn" data-region="SE">South-East (SE)</button <button class="tab-btn" data-region="S">South
+        (S)</button>
         <button class="tab-btn" data-region="E">East (E)</button>
         <button class="tab-btn" data-region="NE">North-East (NE)</button>
         <button class="tab-btn" data-region="N">North (N)</button>
@@ -639,10 +650,12 @@
       <div class="compare-header">
         <div>
           <h3 style="font-size: 1.05rem;">Compare Two Victorian Locations Side-by-Side</h3>
-          <p style="font-size: 0.83rem; color: var(--muted);">See how local catchments and water providers compare across Victoria</p>
+          <p style="font-size: 0.83rem; color: var(--muted);">See how local catchments and water providers compare
+            across Victoria</p>
         </div>
         <div>
-          <label for="compareSelect" style="font-size: 0.82rem; color: var(--muted); margin-right: 6px;">Compare against:</label>
+          <label for="compareSelect" style="font-size: 0.82rem; color: var(--muted); margin-right: 6px;">Compare
+            against:</label>
           <select id="compareSelect"></select>
         </div>
       </div>
@@ -662,14 +675,21 @@
 
     <footer>
       <div>
-        <strong>Official Public Sources:</strong> Summarised in plain language from annual Drinking Water Quality Reports published under Victoria’s <em>Safe Drinking Water Act 2003</em> by
-        <a href="https://southeastwater.com.au/about-us/our-strategy/reports-strategies-and-plans/" target="_blank" rel="noopener">South East Water</a>,
-        <a href="https://www.yvw.com.au/about-us/reports/water-quality-reports" target="_blank" rel="noopener">Yarra Valley Water</a>,
-        <a href="https://www.gww.com.au/about/corporate-information/our-strategies-plans-reports/drinking-water-quality-report" target="_blank" rel="noopener">Greater Western Water</a>,
-        <a href="https://www.barwonwater.vic.gov.au/water-and-waste/water-quality" target="_blank" rel="noopener">Barwon Water</a>,
-        <a href="https://coliban.com.au/about-us/water-quality-and-compliance" target="_blank" rel="noopener">Coliban Water</a>,
+        <strong>Official Public Sources:</strong> Summarised in plain language from annual Drinking Water Quality
+        Reports published under Victoria’s <em>Safe Drinking Water Act 2003</em> by
+        <a href="https://southeastwater.com.au/about-us/our-strategy/reports-strategies-and-plans/" target="_blank"
+          rel="noopener">South East Water</a>,
+        <a href="https://www.yvw.com.au/about-us/reports/water-quality-reports" target="_blank" rel="noopener">Yarra
+          Valley Water</a>,
+        <a href="https://www.gww.com.au/about/corporate-information/our-strategies-plans-reports/drinking-water-quality-report"
+          target="_blank" rel="noopener">Greater Western Water</a>,
+        <a href="https://www.barwonwater.vic.gov.au/water-and-waste/water-quality" target="_blank" rel="noopener">Barwon
+          Water</a>,
+        <a href="https://coliban.com.au/about-us/water-quality-and-compliance" target="_blank" rel="noopener">Coliban
+          Water</a>,
         <a href="https://www.chw.net.au/" target="_blank" rel="noopener">Central Highlands Water</a>, and
-        <a href="https://www.gvwater.vic.gov.au/water/water-quality" target="_blank" rel="noopener">Goulburn Valley Water</a>.
+        <a href="https://www.gvwater.vic.gov.au/water/water-quality" target="_blank" rel="noopener">Goulburn Valley
+          Water</a>.
       </div>
       <div>
         Built by VK Vallamsetty (Bachelor of Computer Science, Monash University)
@@ -1148,7 +1168,7 @@
       }
     ];
 
-    let selectedPlace = PLACES[0]; 
+    let selectedPlace = PLACES[0];
     let comparePlace = PLACES.find(p => p.name === "Geelong") || PLACES[1];
     let activeRegion = "ALL";
 
@@ -1367,4 +1387,5 @@
     selectPlace(selectedPlace);
   </script>
 </body>
+
 </html>
